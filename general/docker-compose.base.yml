@@ -510,7 +510,7 @@ services:
   api_service:
     <<: *api-base
     container_name: api_service
-    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--log-level", "debug", "--proxy-headers"]
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--log-level", "info", "--proxy-headers"]
     expose: ["8000"]
     environment:
       <<: *api-environment
@@ -532,6 +532,9 @@ services:
     environment:
       <<: *api-environment
       DEBUG: "false"
+      # Only api_service applies migrations. A second CONCURRENTLY build
+      # leaves an invalid index and the other processes exit on startup.
+      RUN_MIGRATIONS: "false"
     restart: unless-stopped
     networks:
       - api_service_net
@@ -545,6 +548,7 @@ services:
     expose: ["50051"]
     environment:
       <<: *api-environment
+      RUN_MIGRATIONS: "false"
     healthcheck:
       <<: *healthcheck
       test: ["CMD-SHELL", "grpc_health_probe -addr=api_rpc_service:50051"]

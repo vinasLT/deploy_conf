@@ -30,6 +30,17 @@ http:
       tls: {}
       middlewares: [api-strip, cors]
 
+    # A bearer token on a public lot route must reach the API as X-User-*
+    # headers, or a moderator is treated as anonymous and a hidden VIN 404s.
+    # Requests with no Authorization stay on the public router above.
+    api-authenticated:
+      entryPoints: [websecure]
+      rule: "Host(`api.demo.vinas.lt`) && PathPrefix(`/auction-api`) && HeaderRegexp(`Authorization`, `.+`)"
+      service: api-service
+      priority: 150
+      tls: {}
+      middlewares: [cors, auth-forward, api-strip]
+
     # Admin job routes need auth-forward so X-User-* headers reach api_service.
     api-protected:
       entryPoints: [websecure]

@@ -8,6 +8,16 @@ http:
       priority: 100
       middlewares: [cors, api-strip]
 
+    # A bearer token on a public lot route must reach the API as X-User-*
+    # headers, or a moderator is treated as anonymous and a hidden VIN 404s.
+    # Requests with no Authorization stay on the public router above.
+    api-authenticated:
+      entryPoints: [web]
+      rule: "Host(`localhost`) && PathPrefix(`/auction-api`) && HeaderRegexp(`Authorization`, `.+`)"
+      service: api-service
+      priority: 150
+      middlewares: [cors, auth-forward, api-strip]
+
     # Admin job routes need auth-forward so X-User-* headers reach api_service.
     api-protected:
       entryPoints: [web]
